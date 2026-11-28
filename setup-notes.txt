@@ -1,0 +1,67 @@
+TAANTRIK ESP8266 + EXISTING PYTHON PROJECT SETUP
+
+1) Arduino IDE
+- Install ESP8266 board support.
+- Install the U8g2 library.
+- Select: NodeMCU 1.0 (ESP-12E Module).
+- Open Taantrik_ESP8266.ino.
+- Enter your Wi-Fi SSID and password.
+- Upload and open Serial Monitor at 115200 baud.
+- Note the ESP8266 IP address printed in Serial Monitor.
+
+2) Update config.py
+Your uploaded config.py currently has:
+    ESP32_IP: str = "192.168.137.244"
+    ESP32_PORT: int = 1234
+    LOCAL_PORT: int = 1235
+
+Change only the IP line to the IP printed by the ESP8266, for example:
+    ESP32_IP: str = "192.168.137.XX"
+
+Keep ESP32_PORT = 1234 and LOCAL_PORT = 1235. The variable name ESP32_IP
+can stay as it is; udp.py imports that exact variable name.
+
+3) Run Python
+From the project folder:
+    python app.py
+
+The Python UDP code sends PING to port 1234 and expects PONG. The firmware
+replies to the source IP/port of the Python packet, which should be port 1235.
+Gesture commands FORWARD, BACKWARD, LEFT, RIGHT and STOP are supported.
+
+4) Wiring
+OLED:
+    OLED SDA -> NodeMCU D2
+    OLED SCL -> NodeMCU D1
+    OLED VCC -> 3V3 (check your module's voltage requirements)
+    OLED GND -> GND
+
+L298N:
+    IN1 -> D5
+    IN2 -> D6
+    IN3 -> D7
+    IN4 -> D0
+    ENA and ENB jumpers -> keep installed for full speed
+    L298N GND -> NodeMCU GND (common ground)
+
+Motor A connects to L298N OUT1/OUT2.
+Motor B connects to L298N OUT3/OUT4.
+Power the motors from a suitable motor supply through the L298N, not from the
+NodeMCU 3V3 pin. Never connect motor supply voltage to a GPIO pin.
+
+5) OLED controller
+Your uploaded README specifies SSD1306, so the sketch defaults to SSD1306. If
+your actual 1.3-inch module is SH1106, comment out the SSD1306 constructor and
+uncomment the SH1106 constructor in the .ino file.
+
+6) Notes / limitations
+- This firmware does not send battery percentage because your uploaded Python
+  code expects BATTERY:<number>, but the uploaded project does not specify a
+  NodeMCU battery-sense pin or voltage-divider values. Do not display a made-up
+  battery reading. Add battery sensing only after confirming the battery pack
+  voltage and divider.
+- Touch messages are not enabled because your uploaded wiring/config does not
+  define an ESP8266 touch-sensor pin.
+- If one wheel runs in the opposite direction, swap that motor's two wires at
+  the L298N output terminals, then test again.
+- Test with wheels lifted first. Keep an accessible power switch.
